@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request,session
+from flask import Flask, render_template, request,session,redirect,url_for
 from werkzeug.security import generate_password_hash,check_password_hash
 import mysql.connector
 import os
@@ -81,7 +81,19 @@ def dashboard():
     if "user_id" not in session:
         return "Please login first."
 
-    return "Welcome to your ProgressIQ Dashboard!"
+    user_id = session["user_id"]
+
+    cursor = db.cursor()
+
+    query = "SELECT username, email FROM users WHERE id = %s"
+
+    cursor.execute(query, (user_id,))
+
+    user = cursor.fetchone()
+
+    cursor.close()
+
+    return render_template("dashboard.html", user=user)
 
 @app.route("/logout")
 def logout():
@@ -89,6 +101,160 @@ def logout():
     session.clear()
 
     return "You have been logged out."
+
+@app.route("/workouts")
+def workouts():
+
+    if "user_id" not in session:
+        return "Please login first."
+
+    return render_template("workouts.html")
+
+@app.route("/add-workout", methods=["GET", "POST"])
+def add_workout():
+
+    if "user_id" not in session:
+        return "Please login first."
+
+    if request.method == "POST":
+
+        workout_name = request.form["workout_name"]
+        exercise = request.form["exercise"]
+        sets = request.form["sets"]
+        reps = request.form["reps"]
+
+        user_id = session["user_id"]
+
+        cursor = db.cursor()
+
+        query = """
+            INSERT INTO workouts
+            (user_id, workout_name, exercise, sets, reps)
+            VALUES (%s, %s, %s, %s, %s)
+        """
+
+        cursor.execute(
+            query,
+            (user_id, workout_name, exercise, sets, reps)
+        )
+
+        db.commit()
+
+        cursor.close()
+
+        print("Workout saved successfully!")
+
+        return redirect(url_for("workout_history"))
+    
+    return render_template("add_workout.html")
+
+@app.route("/workout-history")
+def workout_history():
+
+    if "user_id" not in session:
+        return "Please login first."
+
+    user_id = session["user_id"]
+
+    cursor = db.cursor()
+
+    query = """
+        SELECT id,workout_name, exercise, sets, reps, created_at
+        FROM workouts
+        WHERE user_id = %s
+        ORDER BY created_at DESC
+    """
+
+    cursor.execute(query, (user_id,))
+
+    workouts = cursor.fetchall()
+
+    cursor.close()
+
+    return render_template("workout_history.html", workouts=workouts)
+
+@app.route("/edit-workout/<int:workout_id>", methods=["GET", "POST"])
+def edit_workout(workout_id):
+
+    if "user_id" not in session:
+        return "Please login first."
+
+    user_id = session["user_id"]
+
+    cursor = db.cursor()
+
+    query = """
+        SELECT id, workout_name, exercise, sets, reps, created_at
+        FROM workouts
+        WHERE id = %s AND user_id = %s
+    """
+
+    cursor.execute(query, (workout_id, user_id))
+
+    workout = cursor.fetchone()
+
+    cursor.close()
+
+    if not workout:
+        return "Workout not found."
+
+    if request.method == "POST":
+
+        workout_name = request.form["workout_name"]
+        exercise = request.form["exercise"]
+        sets = request.form["sets"]
+        reps = request.form["reps"]
+
+        cursor = db.cursor()
+
+        query = """
+            UPDATE workouts
+            SET workout_name = %s,
+                exercise = %s,
+                sets = %s,
+                reps = %s
+            WHERE id = %s AND user_id = %s
+        """
+
+        cursor.execute(
+            query,
+            (workout_name, exercise, sets, reps, workout_id, user_id)
+        )
+
+        db.commit()
+
+        cursor.close()
+
+        print("Workout updated successfully!")
+
+        return redirect(url_for("workout_history"))
+
+    return render_template("edit_workout.html", workout=workout)
+
+@app.route("/delete-workout/<int:workout_id>")
+def delete_workout(workout_id):
+
+    if "user_id" not in session:
+        return "Please login first."
+
+    user_id = session["user_id"]
+
+    cursor = db.cursor()
+
+    query = """
+        DELETE FROM workouts
+        WHERE id = %s AND user_id = %s
+    """
+
+    cursor.execute(query, (workout_id, user_id))
+
+    db.commit()
+
+    cursor.close()
+
+    print("Workout deleted successfully!")
+
+    return redirect(url_for("workout_history"))
 
 
 if __name__ == "__main__":

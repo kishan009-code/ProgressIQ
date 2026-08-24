@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Add Workout - ProgressIQ</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <nav>
+        <h2>ProgressIQ</h2>
+
+        <div>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('workouts') }}">Workouts</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <main>
+
+        <section class="dashboard-header">
+            <h1>Add Workout</h1>
+            <p>Record your training session.</p>
+        </section>
+
+        <section class="profile-card">
+
+            <form method="POST">
+
+                <label for="workout_name">Workout Name</label>
+                <input type="text" id="workout_name" name="workout_name" required>
+
+                <label for="exercise">Exercise</label>
+                <input type="text" id="exercise" name="exercise" required>
+
+                <label for="sets">Sets</label>
+                <input type="number" id="sets" name="sets" min="1" required>
+
+                <label for="reps">Reps</label>
+                <input type="number" id="reps" name="reps" min="1" required>
+
+                <button type="submit">Save Workout</button>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Dashboard - ProgressIQ</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <nav>
+        <h2>ProgressIQ</h2>
+
+        <div>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <main>
+
+        <section class="dashboard-header">
+
+            <h1>Welcome, {{ user[0] }}!</h1>
+
+            <p>Track your fitness. Monitor your progress. Keep improving.</p>
+
+            <div class="profile-card">
+                <p><strong>Username:</strong> {{ user[0] }}</p>
+                <p><strong>Email:</strong> {{ user[1] }}</p>
+            </div>
+
+        </section>
+
+        <section class="dashboard-cards">
+
+            <div class="dashboard-card">
+                <h3>Workouts</h3>
+                <p>Track your training sessions.</p>
+
+                <a href="{{ url_for('workouts') }}">Open Workouts</a>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>Personal Records</h3>
+                <p>Keep track of your PRs.</p>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>Nutrition</h3>
+                <p>Monitor your nutrition goals.</p>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>Progress</h3>
+                <p>See how far you've come.</p>
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>

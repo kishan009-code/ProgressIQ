@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Workout History - ProgressIQ</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <nav>
+        <h2>ProgressIQ</h2>
+
+        <div>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('workouts') }}">Workouts</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <main>
+
+        <section class="dashboard-header">
+            <h1>Workout History</h1>
+            <p>View your previous workouts.</p>
+        </section>
+
+        <section class="dashboard-cards">
+
+            {% if workouts %}
+
+            {% for workout in workouts %}
+
+            <div class="dashboard-card">
+
+                <h3>{{ workout[1] }}</h3>
+
+                <p>Exercise: {{ workout[2] }}</p>
+
+                <p>Sets: {{ workout[3] }}</p>
+
+                <p>Reps: {{ workout[4] }}</p>
+
+                <p>Created: {{ workout[5] }}</p>
+
+                <a href="{{ url_for('edit_workout', workout_id=workout[0]) }}">
+                    Edit Workout
+                </a>
+
+                <a href="{{ url_for('delete_workout', workout_id=workout[0]) }}">
+                    Delete Workout
+                </a>
+
+            </div>
+
+            {% endfor %}
+
+            {% else %}
+
+            <div class="dashboard-card">
+                <h3>No Workouts Yet</h3>
+                <p>You haven't recorded any workouts.</p>
+            </div>
+
+            {% endif %}
+        </section>
+
+    </main>
+
+</body>
+
+</html>
