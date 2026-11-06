@@ -2,7 +2,9 @@
 <html>
 
 <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Add Workout - ProgressIQ</title>
+
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 
@@ -14,7 +16,11 @@
         <div>
             <a href="{{ url_for('dashboard') }}">Dashboard</a>
             <a href="{{ url_for('workouts') }}">Workouts</a>
-            <a href="{{ url_for('logout') }}">Logout</a>
+
+            <form method="POST" action="{{ url_for('logout') }}" style="display: inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit">Logout</button>
+            </form>
         </div>
     </nav>
 
@@ -27,19 +33,55 @@
 
         <section class="profile-card">
 
-            <form method="POST">
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('add_workout') }}">
+
+                <!-- CSRF Protection -->
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                 <label for="workout_name">Workout Name</label>
-                <input type="text" id="workout_name" name="workout_name" required>
+                <input
+                    type="text"
+                    id="workout_name"
+                    name="workout_name"
+                    maxlength="100"
+                    required
+                >
 
                 <label for="exercise">Exercise</label>
-                <input type="text" id="exercise" name="exercise" required>
+                <input
+                    type="text"
+                    id="exercise"
+                    name="exercise"
+                    maxlength="100"
+                    required
+                >
 
                 <label for="sets">Sets</label>
-                <input type="number" id="sets" name="sets" min="1" required>
+                <input
+                    type="number"
+                    id="sets"
+                    name="sets"
+                    min="1"
+                    required
+                >
 
                 <label for="reps">Reps</label>
-                <input type="number" id="reps" name="reps" min="1" required>
+                <input
+                    type="number"
+                    id="reps"
+                    name="reps"
+                    min="1"
+                    required
+                >
 
                 <button type="submit">Save Workout</button>
 

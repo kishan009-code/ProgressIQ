@@ -2,7 +2,9 @@
 <html>
 
 <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Workout History - ProgressIQ</title>
+
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 
@@ -14,7 +16,11 @@
         <div>
             <a href="{{ url_for('dashboard') }}">Dashboard</a>
             <a href="{{ url_for('workouts') }}">Workouts</a>
-            <a href="{{ url_for('logout') }}">Logout</a>
+
+            <form method="POST" action="{{ url_for('logout') }}" style="display: inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit">Logout</button>
+            </form>
         </div>
     </nav>
 
@@ -25,44 +31,62 @@
             <p>View your previous workouts.</p>
         </section>
 
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="{{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
         <section class="dashboard-cards">
 
             {% if workouts %}
 
-            {% for workout in workouts %}
+                {% for workout in workouts %}
 
-            <div class="dashboard-card">
+                    <div class="dashboard-card">
 
-                <h3>{{ workout[1] }}</h3>
+                        <h3>{{ workout[1] }}</h3>
 
-                <p>Exercise: {{ workout[2] }}</p>
+                        <p>Exercise: {{ workout[2] }}</p>
 
-                <p>Sets: {{ workout[3] }}</p>
+                        <p>Sets: {{ workout[3] }}</p>
 
-                <p>Reps: {{ workout[4] }}</p>
+                        <p>Reps: {{ workout[4] }}</p>
 
-                <p>Created: {{ workout[5] }}</p>
+                        <p>Created: {{ workout[5] }}</p>
 
-                <a href="{{ url_for('edit_workout', workout_id=workout[0]) }}">
-                    Edit Workout
-                </a>
+                        <a href="{{ url_for('edit_workout', workout_id=workout[0]) }}">
+                            Edit Workout
+                        </a>
 
-                <a href="{{ url_for('delete_workout', workout_id=workout[0]) }}">
-                    Delete Workout
-                </a>
+                        <!-- Delete Workout using POST -->
+                        <form
+                            method="POST"
+                            action="{{ url_for('delete_workout', workout_id=workout[0]) }}"
+                        >
 
-            </div>
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-            {% endfor %}
+                            <button type="submit">Delete Workout</button>
+
+                        </form>
+
+                    </div>
+
+                {% endfor %}
 
             {% else %}
 
-            <div class="dashboard-card">
-                <h3>No Workouts Yet</h3>
-                <p>You haven't recorded any workouts.</p>
-            </div>
+                <div class="dashboard-card">
+                    <h3>No Workouts Yet</h3>
+                    <p>You haven't recorded any workouts.</p>
+                </div>
 
             {% endif %}
+
         </section>
 
     </main>

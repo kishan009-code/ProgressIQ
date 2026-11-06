@@ -1,107 +1,127 @@
 <!DOCTYPE html>
 <html>
-<head>
-     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>ProgressIQ</title>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProgressIQ - Fitness Tracker</title>
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
+
 <body>
 
-   <nav>
-    <h2>ProgressIQ</h2>
+    <nav>
+        <h2>ProgressIQ</h2>
 
-    <ul>
-        <li><a href="#">Home</a></li>
-        <li><a href="#">About</a></li>
-        <li><a href="#">Features</a></li>
-        <li><a href="#">Login</a></li>
-        <li><a href="#">Contact</a></li>
-    </ul>
-</nav>
+        <ul>
+            <li><a href="{{ url_for('home') }}">Home</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="{{ url_for('login') }}">Login</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </nav>
 
-   <div class="hero">
+    <!-- Hero Section -->
+    <div class="hero">
 
-    <div class="hero-text">
+        <div class="hero-text">
 
-        <h1>Level Up Your Fitness Journey</h1>
+            <h1>Level Up Your Fitness Journey</h1>
 
+            <p>
+                Track workouts, monitor PRs, calculate nutrition,
+                and analyze your progress—all in one place.
+            </p>
+
+            <a href="{{ url_for('register') }}" class="cta-button">
+                Get Started
+            </a>
+
+        </div>
+
+        <div class="hero-image">
+
+            <img
+                src="{{ url_for('static', filename='images/fitness-workout-symbol-png.webp') }}"
+                alt="Fitness"
+            >
+
+        </div>
+
+    </div>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+
+        <h2>Why Choose ProgressIQ?</h2>
+
+        <div class="feature-container">
+
+            <div class="card">
+                <h3>🏋️ Workout Tracking</h3>
+                <p>Plan and record every workout to stay consistent and improve over time.</p>
+            </div>
+
+            <div class="card">
+                <h3>🍗 Nutrition Tracker</h3>
+                <p>Monitor your calories and protein intake according to your fitness goals.</p>
+            </div>
+
+            <div class="card">
+                <h3>🏆 PR Tracker</h3>
+                <p>Record your personal records and celebrate every milestone.</p>
+            </div>
+
+            <div class="card">
+                <h3>📊 Progress Analytics</h3>
+                <p>Visualize your weekly and monthly progress to stay motivated.</p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- About Section -->
+    <section id="about">
+        <h2>About ProgressIQ</h2>
         <p>
-            Track workouts, monitor PRs, calculate nutrition,
-            and analyze your progress—all in one place.
+            ProgressIQ helps fitness enthusiasts track their workouts
+            and monitor their fitness journey.
         </p>
+    </section>
 
-        <button>Get Started</button>
+    <!-- Footer -->
+    <footer>
 
-    </div>
+        <div class="footer-content">
 
-    <div class="hero-image">
+            <div class="footer-brand">
+                <h2>ProgressIQ</h2>
+                <p>Track. Analyze. Improve.</p>
+            </div>
 
-        <img src="{{ url_for('static', filename='images/fitness-workout-symbol-png.webp') }}" alt="Fitness">
-        
-    </div>
+            <div class="footer-links">
 
-</div>
-    <section class="features">
+                <h3>Quick Links</h3>
 
-    <h2>Why Choose ProgressIQ?</h2>
+                <ul>
+                    <li><a href="{{ url_for('home') }}">Home</a></li>
+                    <li><a href="#about">About</a></li>
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="{{ url_for('login') }}">Login</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
 
-    <div class="feature-container">
-
-        <div class="card">
-            <h3>🏋️ Workout Tracking</h3>
-            <p>Plan and record every workout to stay consistent and improve over time.</p>
-        </div>
-
-        <div class="card">
-            <h3>🍗 Nutrition Tracker</h3>
-            <p>Monitor your calories and protein intake according to your fitness goals.</p>
-        </div>
-
-        <div class="card">
-            <h3>🏆 PR Tracker</h3>
-            <p>Record your personal records and celebrate every milestone.</p>
-        </div>
-
-        <div class="card">
-            <h3>📊 Progress Analytics</h3>
-            <p>Visualize your weekly and monthly progress to stay motivated.</p>
-        </div>
-
-    </div>
-
-</section>
-<footer>
-
-    <div class="footer-content">
-
-        <div class="footer-brand">
-            <h2>ProgressIQ</h2>
-            <p>Track. Analyze. Improve.</p>
-        </div>
-
-        <div class="footer-links">
-
-            <h3>Quick Links</h3>
-
-            <ul>
-                <li><a href="#">Home</a></li>
-                <li><a href="#">About</a></li>
-                <li><a href="#">Features</a></li>
-                <li><a href="#">Login</a></li>
-                <li><a href="#">Contact</a></li>
-            </ul>
+            </div>
 
         </div>
 
-    </div>
+        <div class="footer-bottom">
+            <p>© 2026 ProgressIQ. All Rights Reserved.</p>
+        </div>
 
-    <div class="footer-bottom">
-        <p>© 2026 ProgressIQ. All Rights Reserved.</p>
-    </div>
-
-</footer>
+    </footer>
 
 </body>
 </html>

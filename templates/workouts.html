@@ -2,7 +2,9 @@
 <html>
 
 <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Workouts - ProgressIQ</title>
+
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 
@@ -13,7 +15,11 @@
 
         <div>
             <a href="{{ url_for('dashboard') }}">Dashboard</a>
-            <a href="{{ url_for('logout') }}">Logout</a>
+
+            <form method="POST" action="{{ url_for('logout') }}" style="display: inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit">Logout</button>
+            </form>
         </div>
     </nav>
 
@@ -23,6 +29,15 @@
             <h1>Workouts</h1>
             <p>Track your training sessions.</p>
         </section>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="{{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
 
         <section class="dashboard-cards">
 
@@ -37,7 +52,7 @@
                 <h3>Workout History</h3>
                 <p>View your previous workouts.</p>
 
-               <a href="{{ url_for('workout_history') }}">View History</a>
+                <a href="{{ url_for('workout_history') }}">View History</a>
             </div>
 
         </section>
