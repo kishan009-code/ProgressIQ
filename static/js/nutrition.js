@@ -1,4 +1,3 @@
-
 "use strict";
 
 // ==================================================
@@ -56,6 +55,11 @@ function getCsrfToken() {
 
 function isValidPositiveNumber(value) {
     return Number.isFinite(value) && value > 0;
+}
+
+// The database keeps two decimal places, so 0.01 is the smallest quantity.
+function isValidQuantity(value) {
+    return Number.isFinite(value) && value >= 0.01;
 }
 
 function renderNutritionSummary(
@@ -258,11 +262,11 @@ function calculateNutrition() {
     const serving = Number(selectedFoodData.serving_size);
 
     if (
-        !isValidPositiveNumber(quantity) ||
+        !isValidQuantity(quantity) ||
         quantity > 999999.99
     ) {
         result.textContent =
-            "Enter a quantity greater than 0 and no more than 999999.99.";
+            "Enter a quantity from 0.01 to 999999.99.";
 
         return;
     }
@@ -321,7 +325,7 @@ addFoodButton.addEventListener("click", async () => {
     const meal = mealType.value;
 
     if (
-        !isValidPositiveNumber(quantity) ||
+        !isValidQuantity(quantity) ||
         quantity > 999999.99
     ) {
         alert("Please enter a valid quantity.");
@@ -608,7 +612,7 @@ async function editFoodLog(log) {
     const quantity = Number(enteredQuantity);
 
     if (
-        !isValidPositiveNumber(quantity) ||
+        !isValidQuantity(quantity) ||
         quantity > 999999.99
     ) {
         alert("Please enter a valid quantity.");
@@ -944,13 +948,13 @@ function calculateRecipeNutrition() {
     for (const ingredient of selectedIngredients) {
 
         if (
-            !isValidPositiveNumber(ingredient.quantity) ||
+            !isValidQuantity(ingredient.quantity) ||
             ingredient.quantity > 100000 ||
             !isValidPositiveNumber(ingredient.serving_size)
         ) {
 
             recipeNutrition.textContent =
-                "Each ingredient quantity must be greater than 0 and no more than 100000.";
+                "Each ingredient quantity must be from 0.01 to 100000.";
 
             return;
         }
@@ -1040,7 +1044,7 @@ saveRecipeButton.addEventListener("click", async () => {
     for (const ingredient of selectedIngredients) {
 
         if (
-            !isValidPositiveNumber(ingredient.quantity) ||
+            !isValidQuantity(ingredient.quantity) ||
             ingredient.quantity > 100000
         ) {
 

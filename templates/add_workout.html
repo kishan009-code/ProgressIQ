@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Add Workout - ProgressIQ</title>
 
@@ -52,6 +53,7 @@
                     type="text"
                     id="workout_name"
                     name="workout_name"
+                    value="{{ request.form.get('workout_name', '') }}"
                     maxlength="100"
                     required
                 >
@@ -61,6 +63,7 @@
                     type="text"
                     id="exercise"
                     name="exercise"
+                    value="{{ request.form.get('exercise', '') }}"
                     maxlength="100"
                     required
                 >
@@ -70,7 +73,9 @@
                     type="number"
                     id="sets"
                     name="sets"
+                    value="{{ request.form.get('sets', '') }}"
                     min="1"
+                    max="100"
                     required
                 >
 
@@ -79,7 +84,9 @@
                     type="number"
                     id="reps"
                     name="reps"
+                    value="{{ request.form.get('reps', '') }}"
                     min="1"
+                    max="1000"
                     required
                 >
 

@@ -1,16 +1,26 @@
 from contextlib import contextmanager
 from functools import wraps
+import math
 import os
 import re
-from flask import jsonify
+
 import mysql.connector
 from dotenv import load_dotenv
-from flask import Flask, flash, redirect, render_template, request, session, url_for
-from flask_wtf.csrf import CSRFProtect
+from flask import (
+    Flask,
+    flash,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
+from flask_wtf.csrf import CSRFError, CSRFProtect
 from mysql.connector import IntegrityError
 from mysql.connector.pooling import MySQLConnectionPool
+from werkzeug.exceptions import HTTPException
 from werkzeug.security import check_password_hash, generate_password_hash
-import math
 
 # --------------------------------------------------
 # 1. APPLICATION CONFIGURATION
@@ -37,6 +47,10 @@ app.config["SESSION_COOKIE_SECURE"] = (
     os.getenv("FLASK_ENV", "development").lower() == "production"
 )
 
+# Keep the CSRF token valid for as long as the session, so a page left open
+# for more than an hour can still be submitted.
+app.config["WTF_CSRF_TIME_LIMIT"] = None
+
 # Enable CSRF protection for all supported form submissions.
 csrf = CSRFProtect(app)
 
@@ -52,6 +66,9 @@ connection_pool = MySQLConnectionPool(
     user=os.getenv("DB_USER", "root"),
     password=os.getenv("DB_PASSWORD"),
     database=os.getenv("DB_NAME", "progressiq"),
+    # "Today" (CURDATE) and saved timestamps follow India time, even when the
+    # database server itself runs on UTC.
+    time_zone=os.getenv("DB_TIME_ZONE", "+05:30"),
 )
 
 
@@ -109,10 +126,19 @@ def database_cursor(commit=False):
 # --------------------------------------------------
 
 
+def is_api_request():
+    """True for the JSON endpoints used by nutrition.js."""
+    return request.path.startswith("/nutrition/")
+
+
 def login_required(route_function):
     @wraps(route_function)
     def wrapper(*args, **kwargs):
         if "user_id" not in session:
+            # JavaScript requests need JSON, not a redirect to the login page.
+            if is_api_request():
+                return jsonify({"error": "Your session ended. Please log in again."}), 401
+
             flash("Please log in to continue.", "error")
             return redirect(url_for("login"))
 
@@ -126,6 +152,12 @@ def login_required(route_function):
 # --------------------------------------------------
 
 EMAIL_PATTERN = r"[^@\s]+@[^@\s]+\.[^@\s]+"
+
+# Database quantity columns are DECIMAL(8,2), so anything below 0.01
+# would be stored as zero.
+MIN_QUANTITY = 0.01
+MAX_SETS = 100
+MAX_REPS = 1000
 
 
 def validate_workout_form():
@@ -149,6 +181,9 @@ def validate_workout_form():
 
     if sets < 1 or reps < 1:
         return None, "Sets and reps must be greater than zero."
+
+    if sets > MAX_SETS or reps > MAX_REPS:
+        return None, f"Use at most {MAX_SETS} sets and {MAX_REPS} reps."
 
     return (workout_name, exercise, sets, reps), None
 
@@ -520,13 +555,22 @@ def search_foods():
         WHERE (f.user_id IS NULL OR f.user_id = %s)
           AND f.food_name LIKE %s
           AND (%s = 0 OR cr.food_id IS NULL)
-        ORDER BY f.food_name
+        ORDER BY (f.food_name LIKE %s) DESC, f.food_name
         LIMIT 10
     """
 
+    # Treat % and _ typed by the user as ordinary characters.
+    escaped_term = (
+        search_term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    )
+    contains_pattern = f"%{escaped_term}%"
+    starts_pattern = f"{escaped_term}%"
+
     try:
         with database_cursor() as cursor:
-            cursor.execute(query, (user_id, search_term + "%", ingredient_only))
+            cursor.execute(
+                query, (user_id, contains_pattern, ingredient_only, starts_pattern)
+            )
             foods = cursor.fetchall()
 
         return jsonify([
@@ -573,7 +617,12 @@ def log_food():
         return jsonify({"error": "Food ID must be a whole number."}), 400
 
     food_id = parsed_food_id
-    if food_id <= 0 or not math.isfinite(quantity) or quantity <= 0 or quantity > 999999.99:
+    if (
+        food_id <= 0
+        or not math.isfinite(quantity)
+        or quantity < MIN_QUANTITY
+        or quantity > 999999.99
+    ):
         return jsonify({"error": "Food ID and quantity must be within valid limits."}), 400
 
     if meal_type not in ["Breakfast", "Lunch", "Dinner", "Snack"]:
@@ -720,8 +769,8 @@ def update_food_log(log_id):
     except (ValueError, TypeError, OverflowError):
         return jsonify({"error": "Invalid quantity."}), 400
 
-    if not math.isfinite(quantity) or quantity <= 0 or quantity > 999999.99:
-        return jsonify({"error": "Quantity must be greater than 0 and within the allowed limit."}), 400
+    if not math.isfinite(quantity) or quantity < MIN_QUANTITY or quantity > 999999.99:
+        return jsonify({"error": "Quantity must be at least 0.01 and within the allowed limit."}), 400
 
     if meal_type not in ["Breakfast", "Lunch", "Dinner", "Snack"]:
         return jsonify({"error": "Invalid meal type."}), 400
@@ -854,20 +903,20 @@ def create_custom_food():
         if (
             parsed_food_id <= 0
             or not math.isfinite(parsed_quantity)
-            or parsed_quantity <= 0
+            or parsed_quantity < MIN_QUANTITY
             or parsed_quantity > 100000
         ):
             return (
                 jsonify(
                     {
-                        "error": "Food ID and quantity must be positive and within valid limits."
+                        "error": "Each quantity must be at least 0.01 and at most 100000."
                     }
                 ),
                 400,
             )
 
         validated_ingredients.append(
-            {"food_id": parsed_food_id, "quantity": parsed_quantity}
+            {"food_id": parsed_food_id, "quantity": round(parsed_quantity, 2)}
         )
 
     # 5. Get unique ingredient food IDs
@@ -1082,7 +1131,40 @@ def create_custom_food():
 
 
 # --------------------------------------------------
-# 15. RUN APPLICATION
+# 15. ERROR HANDLING
+# --------------------------------------------------
+
+
+def error_response(message, status_code):
+    """JSON for nutrition.js requests, an HTML page for everything else."""
+    if is_api_request():
+        return jsonify({"error": message}), status_code
+
+    return (
+        render_template("error.html", message=message, status_code=status_code),
+        status_code,
+    )
+
+
+@app.errorhandler(CSRFError)
+def handle_csrf_error(error):
+    return error_response(
+        "This page has expired. Reload it (or log in again) and retry.", 400
+    )
+
+
+@app.errorhandler(HTTPException)
+def handle_http_error(error):
+    messages = {
+        404: "We could not find that page.",
+        405: "That action is not allowed here.",
+        500: "Something went wrong on our side. Please try again.",
+    }
+    return error_response(messages.get(error.code, error.description), error.code)
+
+
+# --------------------------------------------------
+# 16. RUN APPLICATION
 # --------------------------------------------------
 
 if __name__ == "__main__":
