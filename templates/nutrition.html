@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -25,6 +24,12 @@
         <div>
             <a href="{{ url_for('dashboard') }}">Dashboard</a>
             <a href="{{ url_for('workouts') }}">Workouts</a>
+            <a href="{{ url_for('nutrition') }}">Nutrition</a>
+
+            <form method="POST" action="{{ url_for('logout') }}" style="display: inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit">Logout</button>
+            </form>
         </div>
     </nav>
 
@@ -38,9 +43,7 @@
         </p>
 
 
-        <!-- ========================================= -->
         <!-- FOOD SEARCH AND LOGGING -->
-        <!-- ========================================= -->
 
         <section class="nutrition-section">
 
@@ -52,17 +55,21 @@
                     Search for a food
                 </label>
 
-                <input
-                    type="text"
-                    id="food-search"
-                    placeholder="Search food (e.g. Egg, Rice, Milk)"
-                    autocomplete="off"
-                >
+                <div class="food-search-container">
 
-                <div
-                    id="food-suggestions"
-                    class="food-suggestions"
-                ></div>
+                    <input
+                        type="text"
+                        id="food-search"
+                        placeholder="Search food (e.g. Egg, Rice, Milk)"
+                        autocomplete="off"
+                    >
+
+                    <div
+                        id="food-suggestions"
+                        class="food-suggestions"
+                    ></div>
+
+                </div>
 
             </div>
 
@@ -81,23 +88,10 @@
                 </label>
 
                 <select id="meal-type">
-
-                    <option value="Breakfast">
-                        Breakfast
-                    </option>
-
-                    <option value="Lunch">
-                        Lunch
-                    </option>
-
-                    <option value="Dinner">
-                        Dinner
-                    </option>
-
-                    <option value="Snack">
-                        Snack
-                    </option>
-
+                    <option value="Breakfast">Breakfast</option>
+                    <option value="Lunch">Lunch</option>
+                    <option value="Dinner">Dinner</option>
+                    <option value="Snack">Snack</option>
                 </select>
 
             </div>
@@ -113,10 +107,7 @@
         </section>
 
 
-
-        <!-- ========================================= -->
         <!-- DAILY NUTRITION SUMMARY -->
-        <!-- ========================================= -->
 
         <section class="nutrition-section">
 
@@ -139,10 +130,7 @@
         </section>
 
 
-
-        <!-- ========================================= -->
         <!-- FOOD LOG HISTORY -->
-        <!-- ========================================= -->
 
         <section class="nutrition-section">
 
@@ -157,10 +145,7 @@
         </section>
 
 
-
-        <!-- ========================================= -->
         <!-- CUSTOM RECIPE BUILDER -->
-        <!-- ========================================= -->
 
         <section class="nutrition-section">
 
@@ -218,17 +203,21 @@
                     Search Ingredients
                 </label>
 
-                <input
-                    type="text"
-                    id="ingredient-search"
-                    placeholder="Search ingredient (e.g. Banana, Milk)"
-                    autocomplete="off"
-                >
+                <div class="food-search-container">
 
-                <div
-                    id="ingredient-suggestions"
-                    class="food-suggestions"
-                ></div>
+                    <input
+                        type="text"
+                        id="ingredient-search"
+                        placeholder="Search ingredient (e.g. Banana, Milk)"
+                        autocomplete="off"
+                    >
+
+                    <div
+                        id="ingredient-suggestions"
+                        class="food-suggestions"
+                    ></div>
+
+                </div>
 
             </div>
 
@@ -296,8 +285,6 @@
 
     </main>
 
-
-    <!-- JAVASCRIPT -->
 
     <script
         src="{{ url_for('static', filename='js/nutrition.js') }}"
