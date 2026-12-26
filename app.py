@@ -16,6 +16,8 @@ from flask import (
     session,
     url_for,
 )
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
 from flask_wtf.csrf import CSRFError, CSRFProtect
 from mysql.connector import IntegrityError
 from mysql.connector.pooling import MySQLConnectionPool
@@ -53,6 +55,10 @@ app.config["WTF_CSRF_TIME_LIMIT"] = None
 
 # Enable CSRF protection for all supported form submissions.
 csrf = CSRFProtect(app)
+
+# Slows down password guessing. Counts are kept in this process's memory, so
+# they reset when the app restarts.
+limiter = Limiter(get_remote_address, app=app, storage_uri="memory://")
 
 
 # --------------------------------------------------
@@ -265,6 +271,12 @@ def register():
 
 
 @app.route("/login", methods=["GET", "POST"])
+@limiter.limit(
+    "5 per minute; 20 per hour",
+    methods=["POST"],
+    # Only failed attempts count. A successful login redirects (302).
+    deduct_when=lambda response: response.status_code != 302,
+)
 def login():
     if "user_id" in session:
         return redirect(url_for("dashboard"))
@@ -1158,6 +1170,7 @@ def handle_http_error(error):
     messages = {
         404: "We could not find that page.",
         405: "That action is not allowed here.",
+        429: "Too many attempts. Please wait a minute and try again.",
         500: "Something went wrong on our side. Please try again.",
     }
     return error_response(messages.get(error.code, error.description), error.code)
