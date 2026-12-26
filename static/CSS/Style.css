@@ -1,5 +1,6 @@
+
 /* =========================
-   Global Styles
+   1. Global Styles
 ========================= */
 
 * {
@@ -15,9 +16,16 @@ body {
     min-height: 100vh;
 }
 
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
 
 /* =========================
-   Navigation Bar
+   2. Navigation Bar
 ========================= */
 
 nav {
@@ -54,7 +62,7 @@ nav ul li a:hover {
 
 
 /* =========================
-   Hero Section
+   3. Hero Section
 ========================= */
 
 .hero {
@@ -94,11 +102,6 @@ nav ul li a:hover {
     max-width: 450px;
 }
 
-
-/* =========================
-   Button
-========================= */
-
 .hero button {
     background: #2563eb;
     color: white;
@@ -117,7 +120,7 @@ nav ul li a:hover {
 
 
 /* =========================
-   Features Section
+   4. Features Section
 ========================= */
 
 .features {
@@ -164,7 +167,7 @@ nav ul li a:hover {
 
 
 /* =========================
-   Footer
+   5. Footer
 ========================= */
 
 footer {
@@ -225,50 +228,8 @@ footer {
 
 
 /* =========================
-   Responsive Design
+   6. Dashboard
 ========================= */
-
-@media (max-width: 768px) {
-
-    nav {
-        flex-direction: column;
-        gap: 15px;
-        padding: 20px;
-    }
-
-    nav ul {
-        flex-direction: column;
-        align-items: center;
-        gap: 10px;
-        padding: 0;
-    }
-
-    .hero {
-        flex-direction: column;
-        text-align: center;
-        margin: 60px 20px;
-    }
-
-    .hero-text h1 {
-        font-size: 40px;
-    }
-
-    .hero-text p {
-        font-size: 18px;
-    }
-
-    .feature-container {
-        grid-template-columns: 1fr;
-    }
-
-    .footer-content {
-        flex-direction: column;
-        text-align: center;
-        align-items: center;
-    }
-}
-
-/* Dashboard */
 
 .dashboard-header {
     text-align: center;
@@ -309,27 +270,10 @@ footer {
     margin: 0;
 }
 
-@media (max-width: 768px) {
 
-    .dashboard-header {
-        padding: 35px 15px 20px;
-    }
-
-    .dashboard-header h1 {
-        font-size: 28px;
-    }
-
-    .dashboard-header p {
-        font-size: 16px;
-    }
-
-    .dashboard-cards {
-        grid-template-columns: 1fr;
-        padding: 15px;
-    }
-}
-
-/* Add Workout Form */
+/* =========================
+   7. Profile / Workout Forms
+========================= */
 
 .profile-card form {
     display: flex;
@@ -351,4 +295,144 @@ footer {
     cursor: pointer;
     font-size: 16px;
     margin-top: 10px;
+}
+
+
+/* =========================
+   8. Nutrition Search
+========================= */
+
+/*
+   The suggestions container must be
+   INSIDE .food-search-container in HTML.
+*/
+
+.food-search-container {
+    position: relative;
+    width: 100%;
+    max-width: 450px;
+}
+
+#food-search {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    outline: none;
+    background: white;
+    font-size: 16px;
+}
+
+#food-search:focus {
+    border-color: #2563eb;
+}
+
+#food-suggestions {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    width: 100%;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    max-height: 220px;
+    overflow-y: auto;
+    z-index: 9999;
+}
+
+.food-suggestion {
+    padding: 12px;
+    cursor: pointer;
+    border-bottom: 1px solid #eee;
+    background: white;
+}
+
+.food-suggestion:hover {
+    background: #f1f5f9;
+}
+
+.food-suggestion:last-child {
+    border-bottom: none;
+}
+
+
+/* =========================
+   9. Nutrition Log Controls
+========================= */
+
+#food-log-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 15px;
+    flex-wrap: wrap;
+}
+
+
+/* =========================
+   10. Responsive Design
+========================= */
+
+@media (max-width: 768px) {
+
+    nav {
+        flex-direction: column;
+        gap: 15px;
+        padding: 20px;
+    }
+
+    nav ul {
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        padding: 0;
+    }
+
+    .hero {
+        flex-direction: column;
+        text-align: center;
+        margin: 60px 20px;
+    }
+
+    .hero-text h1 {
+        font-size: 40px;
+    }
+
+    .hero-text p {
+        font-size: 18px;
+    }
+
+    .feature-container {
+        grid-template-columns: 1fr;
+    }
+
+    .footer-content {
+        flex-direction: column;
+        text-align: center;
+        align-items: center;
+    }
+
+    .dashboard-header {
+        padding: 35px 15px 20px;
+    }
+
+    .dashboard-header h1 {
+        font-size: 28px;
+    }
+
+    .dashboard-header p {
+        font-size: 16px;
+    }
+
+    .dashboard-cards {
+        grid-template-columns: 1fr;
+        padding: 15px;
+    }
+
+    .food-search-container {
+        max-width: 100%;
+    }
 }

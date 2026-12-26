@@ -1,0 +1,309 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
+    <title>Nutrition Tracking - ProgressIQ</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+    <nav>
+        <h2>ProgressIQ</h2>
+
+        <div>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('workouts') }}">Workouts</a>
+        </div>
+    </nav>
+
+
+    <main class="nutrition-container">
+
+        <h1>Nutrition Tracking</h1>
+
+        <p>
+            Track your daily food intake and monitor your nutrition.
+        </p>
+
+
+        <!-- ========================================= -->
+        <!-- FOOD SEARCH AND LOGGING -->
+        <!-- ========================================= -->
+
+        <section class="nutrition-section">
+
+            <h2>Search Food</h2>
+
+            <div class="form-group">
+
+                <label for="food-search">
+                    Search for a food
+                </label>
+
+                <input
+                    type="text"
+                    id="food-search"
+                    placeholder="Search food (e.g. Egg, Rice, Milk)"
+                    autocomplete="off"
+                >
+
+                <div
+                    id="food-suggestions"
+                    class="food-suggestions"
+                ></div>
+
+            </div>
+
+
+            <!-- SELECTED FOOD -->
+
+            <div id="selected-food"></div>
+
+
+            <!-- MEAL SELECTION -->
+
+            <div class="form-group">
+
+                <label for="meal-type">
+                    Select Meal
+                </label>
+
+                <select id="meal-type">
+
+                    <option value="Breakfast">
+                        Breakfast
+                    </option>
+
+                    <option value="Lunch">
+                        Lunch
+                    </option>
+
+                    <option value="Dinner">
+                        Dinner
+                    </option>
+
+                    <option value="Snack">
+                        Snack
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <button
+                type="button"
+                id="add-food-btn"
+            >
+                Add to Food Log
+            </button>
+
+        </section>
+
+
+
+        <!-- ========================================= -->
+        <!-- DAILY NUTRITION SUMMARY -->
+        <!-- ========================================= -->
+
+        <section class="nutrition-section">
+
+            <h2>Daily Nutrition Summary</h2>
+
+            <div id="daily-nutrition-summary">
+
+                <h3>Today's Nutrition</h3>
+
+                <p>Calories: 0 kcal</p>
+
+                <p>Protein: 0 g</p>
+
+                <p>Carbohydrates: 0 g</p>
+
+                <p>Fats: 0 g</p>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- ========================================= -->
+        <!-- FOOD LOG HISTORY -->
+        <!-- ========================================= -->
+
+        <section class="nutrition-section">
+
+            <h2>Today's Food Log</h2>
+
+            <div id="food-log-list">
+
+                <p>Loading food logs...</p>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- ========================================= -->
+        <!-- CUSTOM RECIPE BUILDER -->
+        <!-- ========================================= -->
+
+        <section class="nutrition-section">
+
+            <h2>Create Custom Recipe</h2>
+
+            <p>
+                Create your own food by combining ingredients
+                already available in ProgressIQ.
+            </p>
+
+
+            <!-- RECIPE NAME -->
+
+            <div class="form-group">
+
+                <label for="recipe-name">
+                    Recipe Name
+                </label>
+
+                <input
+                    type="text"
+                    id="recipe-name"
+                    maxlength="100"
+                    placeholder="e.g. Homemade Protein Shake"
+                >
+
+            </div>
+
+
+            <!-- NUMBER OF SERVINGS -->
+
+            <div class="form-group">
+
+                <label for="recipe-servings">
+                    Number of Servings
+                </label>
+
+                <input
+                    type="number"
+                    id="recipe-servings"
+                    min="1"
+                    max="100"
+                    step="1"
+                    value="1"
+                >
+
+            </div>
+
+
+            <!-- INGREDIENT SEARCH -->
+
+            <div class="form-group">
+
+                <label for="ingredient-search">
+                    Search Ingredients
+                </label>
+
+                <input
+                    type="text"
+                    id="ingredient-search"
+                    placeholder="Search ingredient (e.g. Banana, Milk)"
+                    autocomplete="off"
+                >
+
+                <div
+                    id="ingredient-suggestions"
+                    class="food-suggestions"
+                ></div>
+
+            </div>
+
+
+            <!-- SELECTED INGREDIENTS -->
+
+            <div class="recipe-ingredients-section">
+
+                <h3>Recipe Ingredients</h3>
+
+                <div id="recipe-ingredients">
+
+                    <p>No ingredients added yet.</p>
+
+                </div>
+
+            </div>
+
+
+            <!-- RECIPE NUTRITION PREVIEW -->
+
+            <div class="recipe-nutrition-section">
+
+                <h3>Recipe Nutrition Preview</h3>
+
+                <p>
+                    Nutrition values are calculated automatically
+                    from the selected ingredients.
+                </p>
+
+                <div id="recipe-nutrition">
+
+                    <h3>Nutrition Per Serving</h3>
+
+                    <p>Calories: 0 kcal</p>
+
+                    <p>Protein: 0 g</p>
+
+                    <p>Carbohydrates: 0 g</p>
+
+                    <p>Fats: 0 g</p>
+
+                </div>
+
+            </div>
+
+
+            <!-- SAVE RECIPE -->
+
+            <button
+                type="button"
+                id="save-recipe-btn"
+            >
+                Save Custom Recipe
+            </button>
+
+
+            <p
+                id="recipe-message"
+                role="status"
+                aria-live="polite"
+            ></p>
+
+        </section>
+
+    </main>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script
+        src="{{ url_for('static', filename='js/nutrition.js') }}"
+        defer
+    ></script>
+
+</body>
+
+</html>
